@@ -1,0 +1,94 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`TrainResultList renders seat styles and blue reserve button 1`] = `
+"[36m<div>[39m
+  [36m<div[39m
+    [33maria-label[39m=[32m"车次列表"[39m
+    [33mclass[39m=[32m"result-grid"[39m
+    [33mrole[39m=[32m"table"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"grid-row"[39m
+      [33mrole[39m=[32m"row"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"train-no"[39m
+        [33mrole[39m=[32m"cell"[39m
+      [36m>[39m
+        [0mG1[0m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"station-col"[39m
+        [33mrole[39m=[32m"cell"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [0m上海[0m
+        [36m</div>[39m
+        [36m<div>[39m
+          [0m北京[0m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"time-col"[39m
+        [33mrole[39m=[32m"cell"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"t"[39m
+        [36m>[39m
+          [0m08:00[0m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"t"[39m
+        [36m>[39m
+          [0m13:30[0m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"duration-col"[39m
+        [33mrole[39m=[32m"cell"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [0m5:30[0m
+        [36m</div>[39m
+        [36m<div>[39m
+          [0m当日到达[0m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"seats-col"[39m
+        [33mrole[39m=[32m"cell"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"seat"[39m
+          [33mstyle[39m=[32m"color: rgb(38, 163, 0);"[39m
+        [36m>[39m
+          [0m有[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"seat"[39m
+          [33mstyle[39m=[32m"color: rgb(17, 17, 17);"[39m
+        [36m>[39m
+          [0m5[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"seat"[39m
+          [33mstyle[39m=[32m"color: rgb(153, 153, 153);"[39m
+        [36m>[39m
+          [0m-[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"seat"[39m
+          [33mstyle[39m=[32m"color: rgb(255, 130, 0);"[39m
+        [36m>[39m
+          [0m候补[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"reserve-btn"[39m
+      [36m>[39m
+        [0m预定[0m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</div>[39m"
+`;

@@ -1,0 +1,106 @@
+- type: Backend
+  id: API-GET-Stations
+  route: GET /api/stations
+  description: 返回站点目录，按“热门”与字母分组，并支持关键字检索与联想。
+  input:
+    type: QueryString
+    params:
+      q: string
+      grouped: boolean
+  output:
+    success:
+      statusCode: 200
+      body:
+        groups:
+          热门: [string]
+          ABCDE: [string]
+          FGHIJ: [string]
+          KLMNO: [string]
+          PQRST: [string]
+          UVWXYZ: [string]
+        matches: [string]
+  dependencies:
+    - DB-GetStationsCatalog
+  acceptanceCriteria:
+    - 下拉菜单展示“热门”与字母分组，支持手写输入联想。
+    - 当 q 为空时返回完整分组；当 q 有值时返回匹配站点与其分组。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Backend
+  id: API-GET-AuthSession
+  route: GET /api/auth/session
+  description: 返回当前登录状态与用户名（如已登录）。
+  input:
+    type: none
+  output:
+    success:
+      statusCode: 200
+      body: { isLoggedIn: boolean, username: string | null }
+  dependencies:
+    - none
+  acceptanceCriteria:
+    - 未登录时返回 isLoggedIn=false，username=null；已登录时返回用户名。
+    - 顶部导航栏与“预定”按钮行为据此判断跳转目标。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Backend
+  id: API-GET-TrainsSearch
+  route: GET /api/trains/search
+  description: 检索两地间指定日期的车次列表，支持类型/站点/席别/时间范围等过滤。
+  input:
+    type: QueryString
+    params:
+      tripMode: ["单程"|"双程"]
+      origin: string
+      destination: string
+      departDate: string
+      returnDate: string | null
+      passengerType: ["普通"|"学生"]
+      trainTypes: ["GC"|"D"|"Z"]
+      departStations: [string]
+      arriveStations: [string]
+      seatClasses: ["一等座"|"二等座"|"软卧"|"硬卧"|"软座"|"硬座"|"无座"]
+      departTimeRange: ["0:00-24:00"|"0:00-6:00"|"6:00-12:00"|"12:00-18:00"|"18:00-24:00"]
+  output:
+    success:
+      statusCode: 200
+      body:
+        trains:
+          - trainNo: string
+            from: string
+            to: string
+            departTime: string
+            arriveTime: string
+            duration: string
+            arrivalDayLabel: ["当日到达"|"次日到达"]
+            seats:
+              一等座: ["-"|"候补"|"有"|number]
+              二等座: ["-"|"候补"|"有"|number]
+              软卧: ["-"|"候补"|"有"|number]
+              硬卧: ["-"|"候补"|"有"|number]
+              软座: ["-"|"候补"|"有"|number]
+              硬座: ["-"|"候补"|"有"|number]
+              无座: ["-"|"候补"|"有"|number]
+        metadata:
+          availableDepartStations: [string]
+          availableArriveStations: [string]
+          availableTrainTypes: ["GC"|"D"|"Z"]
+    error:
+      - statusCode: 500
+        body: { error: "Internal server error." }
+  dependencies:
+    - DB-ListTrainsByRouteAndDate
+    - DB-ComputeSeatAvailability
+    - DB-ComputeSeatPrice
+  acceptanceCriteria:
+    - 当 origin/destination/departDate 任一缺失时返回 200 与空列表，不报错。
+    - 初次点击“查询”后返回完整结果；随后过滤项变化应即时反映在结果中。
+    - 座位状态按要求展示：没有该席别用"-"；无余票显示"候补"；余票>20显示"有"；1-20显示具体数量。
+    - 返回的 metadata 提供可选过滤项的候选值（站点、车次类型）。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"

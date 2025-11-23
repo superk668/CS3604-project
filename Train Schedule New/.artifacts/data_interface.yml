@@ -1,0 +1,87 @@
+- type: Database
+  id: DB-GetStationsCatalog
+  description: 返回站点列表，按“热门”和字母分组；支持关键词检索与手写输入联想。
+  dependencies:
+    - none
+  acceptanceCriteria:
+    - 输入为空时返回分组：热门、ABCDE、FGHIJ、KLMNO、PQRST、UVWXYZ。
+    - 支持模糊匹配，返回匹配站点及其所属分组。
+    - 返回的站点数据用于出发地与目的地下拉菜单与搜索联想。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Database
+  id: DB-ListTrainsByRouteAndDate
+  description: 检索两地间指定日期的车次基本信息（车次号、经停、时刻、历时、当日/次日到达）。
+  dependencies:
+    - none
+  acceptanceCriteria:
+    - 传入合法的出发地、到达地、出发日时返回对应车次基本信息。
+    - 不存在数据时返回空列表，不抛出错误。
+    - 返回结果包含车次号、出发/到达站、发/到时刻、历时、当日/次日到达标识。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Database
+  id: DB-ComputeSeatAvailability
+  description: 统计指定车次在给定出发-到达区间、席别维度的余票数，遵循余票计算规则。
+  dependencies:
+    - DB-ListTrainsByRouteAndDate
+  acceptanceCriteria:
+    - 相邻两站之间直接统计处于空闲状态的座位数量（3.4.2.1）。
+    - 非相邻两站仅当某座位从出发到到达区间全程空闲时计数+1（3.4.2.2）。
+    - 若所有座位在任意两相邻站之间均已被预定，则该席别余票数为0（3.4.2.3）。
+    - 统计以座位为单位，满足全程空闲的单个座位才计数+1（3.4.2.4）。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Database
+  id: DB-ComputeSeatPrice
+  description: 计算给定区间、席别的票价，等于所有相邻区间该席别票价之和。
+  dependencies:
+    - DB-ListTrainsByRouteAndDate
+  acceptanceCriteria:
+    - 输入区间与席别合法时返回数值型票价。
+    - 票价为途经区间票价的累加求和结果（3.4.3）。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Database
+  id: DB-UpdateSeatReservationStatus
+  description: 用户预定成功后，更新对应车次/车厢/座位在所选区间的座位状态为已被预定。
+  dependencies:
+    - DB-ListTrainsByRouteAndDate
+  acceptanceCriteria:
+    - 更新覆盖自出发站至到达站的所有相邻区间座位状态。
+    - 若任一区间更新失败，应保证事务回滚并不产生部分更新。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Database
+  id: DB-AddTrainSchedule
+  description: 向车票数据库新增车次及其经停、座位配置、票价分段信息。
+  dependencies:
+    - none
+  acceptanceCriteria:
+    - 新增后可被检索接口查询到并参与余票与票价计算。
+    - 数据完整包含经停站序列、时刻、车厢与席位配置。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Database
+  id: DB-RemoveTrainSchedule
+  description: 从车票数据库删除指定车次及其相关座位状态与票价数据。
+  dependencies:
+    - none
+  acceptanceCriteria:
+    - 删除后该车次不再出现在任何查询结果中。
+    - 相关座位状态与票价分段数据同时清理。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"

@@ -1,0 +1,164 @@
+- type: Frontend
+  id: UI-TopNavBar
+  description: 顶部导航栏，包含左侧logo、中间搜索栏、右侧功能按键以及蓝色一级导航。
+  properties:
+    - name: onNavigateHome
+      type: function
+      description: 点击“首页”后跳转查询页。
+    - name: onMy12306
+      type: function
+      description: 点击“我的12306”跳转相应页面。
+    - name: onLogin
+      type: function
+      description: 点击“登录”跳转登陆页。
+    - name: onRegister
+      type: function
+      description: 点击“注册”跳转注册页。
+    - name: onLogout
+      type: function
+      description: 点击“退出”跳转登录页。
+  state:
+    - isLoggedIn
+    - username
+    - searchKeyword
+  dependencies:
+    - API-GET-AuthSession
+  acceptanceCriteria:
+    - 渲染“无障碍|敬老版|English|我的12306|您好，请登录 注册”或“您好，xx|退出”（已登录）。
+    - 蓝色导航栏包含“首页、车票、团购服务、会员服务、站车服务、商旅服务、出行指南、信息查询”。
+    - 点击“我的12306”“登录”“注册”“首页”“退出”触发相应跳转。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Frontend
+  id: UI-TrainQueryBar
+  description: 车次查询栏，包含单程/双程切换、出发地/目的地、出发日/返程日、普通/学生选择与查询按钮。
+  properties:
+    - name: onSearch
+      type: function
+      description: 点击查询后触发车次检索。
+  state:
+    - tripMode
+    - origin
+    - destination
+    - departDate
+    - returnDate
+    - passengerType
+  dependencies:
+    - API-GET-Stations
+    - API-GET-TrainsSearch
+  acceptanceCriteria:
+    - 单程/双程切换；双程时返程日可选。
+    - 出发地与目的地下拉菜单分组“热门、ABCDE、FGHIJ、KLMNO、PQRST、UVWXYZ”，支持手写输入。
+    - 右侧上下选择“普通/学生”，最右侧为查询按钮。
+    - 页面进入时随机填充出发地与目的地，出发日与返程日设为当前日期，模式为“单程”。
+    - 初始“普通”模式下不显示车票；未填写完整信息时点击查询不触发检索、无变化、无报错。
+    - 填写完整信息并点击查询时返回当日两地间所有车票信息。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Frontend
+  id: UI-TrainDetailFilter
+  description: 详细信息选择区，包含日期栏、车次类型、出发/到达车站、车次席别、发车时间范围。
+  properties:
+    - name: availableOptions
+      type: object
+      description: 可选的车次类型/站点/席别/时间范围候选项。
+    - name: onFilterChange
+      type: function
+      description: 过滤项变化时触发结果更新。
+  state:
+    - selectedDate
+    - selectedTrainTypes
+    - selectedDepartStations
+    - selectedArriveStations
+    - selectedSeatClasses
+    - selectedDepartTimeRange
+  dependencies:
+    - API-GET-TrainsSearch
+  acceptanceCriteria:
+    - 日期栏显示从当日起连续14天，选中日期与查询栏出发日同步。
+    - 过滤项均为可选，不选则默认展示全部。
+    - 任一过滤项变化后下方车票信息即时更新，无需再次点击“查询”。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Frontend
+  id: UI-TrainResultList
+  description: 车次信息展示区，按列展示车次、出发/到达站、出发/到达时间、历时、席别状态与“预定”。
+  properties:
+    - name: trains
+      type: array
+      description: 车次列表数据。
+    - name: onReserve
+      type: function
+      description: 点击“预定”时触发跳转逻辑。
+  state:
+    - isLoading
+    - error
+  dependencies:
+    - API-GET-TrainsSearch
+    - API-GET-AuthSession
+  acceptanceCriteria:
+    - 列展示顺序与样式符合要求；历时下方显示“当日到达/次日到达”。
+    - 席别状态渲染：无该席别为灰色“-”；无余票显示“候补”；余票>20显示绿色“有”；1-20显示黑色具体数量。
+    - 点击“预定”未登录跳转登录页；已登录跳转订单填写页。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Frontend
+  id: UI-FooterNavBar
+  description: 底部导航栏，左侧展示铁路相关网站logo，右侧展示官方微信/微博/公众号与二维码。
+  properties:
+    - name: onLinkClick
+      type: function
+      description: 点击底部链接时的跳转处理。
+  state:
+    - none
+  dependencies:
+    - none
+  acceptanceCriteria:
+    - 左侧两竖排展示四个网站logo；右侧依次展示各社交渠道与二维码。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
+
+- type: Frontend
+  id: UI-TrainListPage
+  description: 车次列表页的页面容器，整合顶部导航、查询栏、详细过滤、结果列表与底部导航。
+  properties:
+    - name: onNavigate
+      type: function
+      description: 统一页面跳转处理。
+  state:
+    - isLoggedIn
+    - username
+    - tripMode
+    - origin
+    - destination
+    - departDate
+    - returnDate
+    - passengerType
+    - filters
+    - results
+    - availableOptions
+    - isLoading
+    - error
+  dependencies:
+    - API-GET-AuthSession
+    - API-GET-Stations
+    - API-GET-TrainsSearch
+  acceptanceCriteria:
+    - 页面结构为顶部导航栏、车次查询栏、车次详细信息选择区、车次信息展示区、底部导航栏。
+    - 页面进入默认填充且不展示车票；首次点击“查询”后展示结果，随后过滤项变化即时更新。
+    - 跳转关系：
+      - 未登录点击“我的12306”“登录”均跳转登录页；点击“注册”跳转注册页；点击“首页”跳转查询页。
+      - 已登录点击“我的12306”或用户名跳转个人中心首页；点击“退出”跳转登录页。
+      - 未登录点击“预定”跳转登录页；已登录点击“预定”跳转订单填写页。
+  changeLog:
+    - date: "2025-11-23"
+      description: "初始创建。"
