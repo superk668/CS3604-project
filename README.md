@@ -174,6 +174,14 @@ project/
 
 详细开发流程请参考：[Agent Prompts/README.md](./Agent%20Prompts/README.md)
 
+### 运行流程
+
+前端后端各开一个终端：
+
+前端请使用 npm run dev
+
+后端请使用 npm start
+
 ## 需求文档
 
 项目需求文档位于 `requirements/` 目录下，按功能模块组织：
