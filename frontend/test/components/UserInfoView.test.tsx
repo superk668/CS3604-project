@@ -109,7 +109,6 @@ describe('UI-UserInfoView', () => {
 
   test('Given 选择学生类型 When 完成编辑 Then 应显示学生资质查询板块', async () => {
     // Arrange
-    const user = userEvent.setup();
     const studentUserInfo = { ...mockUserInfo, discountType: '学生' };
     render(<UserInfoView userInfo={studentUserInfo} {...mockCallbacks} />);
 

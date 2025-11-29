@@ -162,3 +162,15 @@
     - date: "2025-11-16"
       description: "初始创建。"
 
+- type: Database
+  id: DB-GetPassengerById
+  description: 根据乘车人ID获取乘车人详细信息。
+  dependencies:
+    - DB-GetPassengers
+  acceptanceCriteria:
+    - 成功执行后，返回乘车人的详细信息：证件类型、姓名、证件号码、国家/地区、添加日期、核验状态、手机号、优惠类型。
+    - 如果乘车人不存在，应返回空结果或抛出错误。
+  changeLog:
+    - date: "2025-11-24"
+      description: "新增接口以支持乘车人详情展示。"
+

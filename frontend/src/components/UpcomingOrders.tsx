@@ -71,6 +71,15 @@ const UpcomingOrders: React.FC<UpcomingOrdersProps> = ({
       {/* 查询功能 */}
       <div style={{ marginBottom: '20px', padding: '15px', borderRadius: '4px' }}>
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <select
+            aria-label="日期类型"
+            value={queryType}
+            onChange={(e) => setQueryType(e.target.value as '按订票日期' | '按乘车日期')}
+            style={{ height: '32px', padding: '0 8px', border: '1px solid #d9d9d9', borderRadius: '4px' }}
+          >
+            <option value="按订票日期">按订票日期查询</option>
+            <option value="按乘车日期">按乘车日期查询</option>
+          </select>
           <input
             id="startDate"
             type="date"
@@ -78,6 +87,7 @@ const UpcomingOrders: React.FC<UpcomingOrdersProps> = ({
             onChange={(e) => setStartDate(e.target.value)}
             style={{ padding: '5px 10px' }}
           />
+          <span style={{ color: '#999' }}>-</span>
           <input
             id="endDate"
             type="date"
@@ -113,117 +123,129 @@ const UpcomingOrders: React.FC<UpcomingOrdersProps> = ({
         </div>
       </div>
 
-      {/* 订单列表或空状态 */}
-      {isEmpty ? (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '60px 20px',
-            gap: '20px',
-            minHeight: '300px'
-          }}
-        >
-          <img
-            src="/assets/uncompleted-order-icon.png"
-            alt="未出行订单图标"
+      {/* 订单列表或空状态 - 浅蓝色边框容器 */}
+      <div
+        style={{
+          border: '1px solid #91d5ff',
+          borderRadius: '4px',
+          padding: '20px',
+          minHeight: '500px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}
+      >
+        {isEmpty ? (
+          <div
             style={{
-              width: '120px',
-              height: '120px',
-              flexShrink: 0
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '60px 20px',
+              gap: '12px',
+              width: '100%'
             }}
-          />
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: '16px', color: '#666', marginBottom: '10px', textAlign: 'left' }}>
-              您没有对应的订单内容哦～
-            </div>
-            <div style={{ fontSize: '16px', color: '#666', lineHeight: '1.6', textAlign: 'left' }}>
-              您可以通过
-              <span
-                onClick={() => {}}
-                style={{
-                  color: '#1890ff',
-                  textDecoration: 'underline',
-                  cursor: 'pointer'
-                }}
-              >
-                车票预订
-              </span>
-              功能，来制定出行计划。
+          >
+            <img
+              src="/assets/uncompleted-order-icon.png"
+              alt="未出行订单图标"
+              style={{
+                width: '120px',
+                height: '120px',
+                flexShrink: 0
+              }}
+            />
+            <div style={{ maxWidth: '720px' }}>
+              <div style={{ fontSize: '16px', color: '#666', marginBottom: '10px', textAlign: 'center' }}>
+                您没有对应的订单内容哦～
+              </div>
+              <div style={{ fontSize: '16px', color: '#666', lineHeight: '1.6', textAlign: 'center' }}>
+                您可以通过
+                <span
+                  onClick={() => {}}
+                  style={{
+                    color: '#1890ff',
+                    textDecoration: 'underline',
+                    cursor: 'pointer'
+                  }}
+                >
+                  车票预订
+                </span>
+                功能，来制定出行计划。
+              </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <div style={{ marginBottom: '10px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ backgroundColor: '#f0f0f0' }}>
-                <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>订票日期</th>
-                <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>车次信息</th>
-                <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>旅客信息</th>
-                <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>席位信息</th>
-                <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>票价</th>
-                <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>车票状态</th>
-                <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredOrders.map((order) => (
-                <tr key={order.orderId}>
-                  <td style={{ padding: '10px', border: '1px solid #ddd' }}>
-                    {order.bookingDate || '-'}
-                  </td>
-                  <td style={{ padding: '10px', border: '1px solid #ddd' }}>
-                    {order.trainNumber || order.trainInfo}
-                  </td>
-                  <td style={{ padding: '10px', border: '1px solid #ddd' }}>
-                    {order.passengerName || order.passengerInfo}
-                  </td>
-                  <td style={{ padding: '10px', border: '1px solid #ddd' }}>
-                    {order.seatInfo || '-'}
-                  </td>
-                  <td style={{ padding: '10px', border: '1px solid #ddd' }}>
-                    ¥{order.price || 0}
-                  </td>
-                  <td style={{ padding: '10px', border: '1px solid #ddd' }}>
-                    {order.status || '未出行'}
-                  </td>
-                  <td style={{ padding: '10px', border: '1px solid #ddd' }}>
-                    <button
-                      onClick={() => onRefund?.(order.orderId)}
-                      style={{
-                        marginRight: '10px',
-                        padding: '5px 10px',
-                        backgroundColor: '#ff4d4f',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      退票
-                    </button>
-                    <button
-                      onClick={() => onModify?.(order.orderId)}
-                      style={{
-                        padding: '5px 10px',
-                        backgroundColor: '#1890ff',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      改签
-                    </button>
-                  </td>
+        ) : (
+          <div style={{ width: '100%' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ backgroundColor: '#f0f0f0' }}>
+                  <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>订票日期</th>
+                  <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>车次信息</th>
+                  <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>旅客信息</th>
+                  <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>席位信息</th>
+                  <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>票价</th>
+                  <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>车票状态</th>
+                  <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>操作</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {filteredOrders.map((order) => (
+                  <tr key={order.orderId}>
+                    <td style={{ padding: '10px', border: '1px solid #ddd' }}>
+                      {order.bookingDate || '-'}
+                    </td>
+                    <td style={{ padding: '10px', border: '1px solid #ddd' }}>
+                      {order.trainNumber || order.trainInfo}
+                    </td>
+                    <td style={{ padding: '10px', border: '1px solid #ddd' }}>
+                      {order.passengerName || order.passengerInfo}
+                    </td>
+                    <td style={{ padding: '10px', border: '1px solid #ddd' }}>
+                      {order.seatInfo || '-'}
+                    </td>
+                    <td style={{ padding: '10px', border: '1px solid #ddd' }}>
+                      ¥{order.price || 0}
+                    </td>
+                    <td style={{ padding: '10px', border: '1px solid #ddd' }}>
+                      {order.status || '未出行'}
+                    </td>
+                    <td style={{ padding: '10px', border: '1px solid #ddd' }}>
+                      <button
+                        onClick={() => onRefund?.(order.orderId)}
+                        style={{
+                          marginRight: '10px',
+                          padding: '5px 10px',
+                          backgroundColor: '#ff4d4f',
+                          color: 'white',
+                          border: 'none',
+                          borderRadius: '4px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        退票
+                      </button>
+                      <button
+                        onClick={() => onModify?.(order.orderId)}
+                        style={{
+                          padding: '5px 10px',
+                          backgroundColor: '#1890ff',
+                          color: 'white',
+                          border: 'none',
+                          borderRadius: '4px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        改签
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
 
       {/* 黄色提示框 */}
       <div

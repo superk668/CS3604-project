@@ -83,7 +83,7 @@ describe('UI-PassengerForm', () => {
   test('Given 选择居民身份证 When 输入错误证件号 Then 应显示错误信息', async () => {
     // Arrange
     const user = userEvent.setup();
-    const { container } = render(<PassengerForm onSubmit={mockCallbacks.onSubmit} onCancel={mockCallbacks.onCancel} />);
+    render(<PassengerForm onSubmit={mockCallbacks.onSubmit} onCancel={mockCallbacks.onCancel} />);
 
     // Act
     await user.selectOptions(screen.getByRole('combobox', { name: /证件类型/ }), '居民身份证');

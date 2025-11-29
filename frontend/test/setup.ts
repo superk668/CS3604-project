@@ -8,13 +8,26 @@ afterEach(() => {
 });
 
 // 为了兼容测试文件中使用的jest API，提供jest的polyfill
-global.jest = {
+type JestLike = {
+  fn: typeof vi.fn;
+  clearAllMocks: typeof vi.clearAllMocks;
+  mock: typeof vi.mock;
+  unmock: typeof vi.unmock;
+  spyOn: typeof vi.spyOn;
+};
+
+declare global {
+  // eslint-disable-next-line no-var
+  var jest: JestLike;
+}
+
+(globalThis as unknown as { jest: JestLike }).jest = {
   fn: vi.fn,
   clearAllMocks: vi.clearAllMocks,
   mock: vi.mock,
   unmock: vi.unmock,
   spyOn: vi.spyOn,
-} as any;
+};
 
 // 扩展expect匹配器
 expect.extend({

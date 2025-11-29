@@ -12,7 +12,7 @@ interface UserInfo {
   email?: string;
   phoneVerified?: boolean;
   discountType?: string;
-  studentQualification?: any; // TODO: 定义学生资质类型
+  studentQualification?: { school?: string; studentId?: string };
 }
 
 interface UserInfoViewProps {
@@ -62,7 +62,7 @@ const UserInfoView: React.FC<UserInfoViewProps> = ({
       <div style={{ marginBottom: '30px', border: '1px solid #eee', padding: '15px', borderRadius: '4px', textAlign: 'center' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h3>联系方式</h3>
-          <button onClick={() => setIsEditingContact(!isEditingContact)} style={{ padding: '5px 10px' }}>
+          <button onClick={() => { setIsEditingContact(!isEditingContact); onEditContact?.(); }} style={{ padding: '5px 10px' }}>
             {isEditingContact ? '完成' : '编辑'}
           </button>
         </div>
@@ -82,7 +82,7 @@ const UserInfoView: React.FC<UserInfoViewProps> = ({
       <div style={{ marginBottom: '30px', border: '1px solid #eee', padding: '15px', borderRadius: '4px', textAlign: 'center' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h3>优惠类型</h3>
-          <button onClick={() => setIsEditingDiscountType(!isEditingDiscountType)} style={{ padding: '5px 10px' }}>
+          <button onClick={() => { setIsEditingDiscountType(!isEditingDiscountType); onEditDiscountType?.(); }} style={{ padding: '5px 10px' }}>
             {isEditingDiscountType ? '保存' : '编辑'}
           </button>
         </div>

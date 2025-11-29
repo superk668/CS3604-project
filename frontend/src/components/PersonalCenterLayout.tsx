@@ -102,19 +102,26 @@ const PersonalCenterLayout: React.FC<PersonalCenterLayoutProps> = ({
         onLogout={onLogout}
       />
 
-      {/* 主体内容区域 */}
-      <div style={{ display: 'flex', flex: 1, backgroundColor: 'white' }}>
-        {/* 左侧导航栏 */}
+      {/* 主体内容区域：左侧栏固定宽度，右侧内容自适应 */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: '160px 1fr',
+        columnGap: '24px',
+        alignItems: 'start',
+        flex: 1,
+        backgroundColor: 'white',
+        padding: '20px 140px',
+        marginLeft: '80px',
+      }}>
+        {/* 左侧导航栏（不随右侧内容变化） */}
         <div
           style={{
-            width: '200px',
             backgroundColor: 'white',
             padding: '20px 0',
-            marginLeft: '200px',
-            marginTop: '20px',
-            marginBottom: '20px',
             borderRight: '1px solid #ddd',
-            borderRadius: '4px 0 0 4px'
+            borderRadius: '4px 0 0 4px',
+            position: 'sticky',
+            top: 0
           }}
         >
           {sidebarItems.map((item) => (
@@ -157,15 +164,13 @@ const PersonalCenterLayout: React.FC<PersonalCenterLayoutProps> = ({
 
         {/* 主内容区域 */}
         <div style={{ 
-          flex: 1, 
           padding: '30px 40px',
-          marginRight: '200px',
-          marginTop: '20px',
-          marginBottom: '20px',
           backgroundColor: 'white',
           border: '1px solid #e8e8e8',
           borderRadius: '4px',
-          maxWidth: 'calc(100% - 520px)'
+          minHeight: 'calc(100vh - 40px)',
+          maxWidth: '1000px',
+          width: '100%'
         }}>
           {renderContent()}
         </div>

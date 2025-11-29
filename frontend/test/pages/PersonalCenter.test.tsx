@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PersonalCenter from '../../src/pages/PersonalCenter';
 import { vi } from 'vitest';
+import type { Mock } from 'vitest';
 import apiClient from '../../src/api/client';
 
 // Mock API client
@@ -19,7 +20,7 @@ describe('PersonalCenter Page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Mock successful API response
-    (apiClient.get as any).mockResolvedValue({
+    (apiClient.get as Mock).mockResolvedValue({
       data: {
         realName: '张三',
         username: 'zhangsan',
@@ -89,7 +90,7 @@ describe('PersonalCenter Page', () => {
 
   test('Given 用户信息加载失败 When 渲染页面 Then 应显示默认状态', async () => {
     // Arrange
-    (apiClient.get as any).mockRejectedValue(new Error('Network Error'));
+    (apiClient.get as Mock).mockRejectedValue(new Error('Network Error'));
     
     // Act
     render(<PersonalCenter />);

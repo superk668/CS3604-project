@@ -268,12 +268,15 @@
         body: { error: "Unauthorized. User not logged in." }
       - statusCode: 404
         body: { error: "Passenger not found." }
+      - statusCode: 403
+        body: { error: "Forbidden to modify self passenger." }
   dependencies:
     - DB-UpdatePassenger
   acceptanceCriteria:
     - 当接收到合法的乘车人数据时，应返回 200 OK。
     - 当证件号码格式不匹配时，应返回 400 Bad Request。
     - 当乘车人不存在时，应返回 404 Not Found。
+    - 当尝试修改当前账户本人乘车人记录时，应返回 403 Forbidden。
   changeLog:
     - date: "2025-11-16"
       description: "初始创建。"
@@ -297,14 +300,55 @@
         body: { error: "Unauthorized. User not logged in." }
       - statusCode: 404
         body: { error: "Passenger not found." }
+      - statusCode: 403
+        body: { error: "Forbidden to delete self passenger." }
   dependencies:
     - DB-DeletePassenger
   acceptanceCriteria:
     - 当乘车人存在时，应返回 200 OK。
     - 当乘车人不存在时，应返回 404 Not Found。
+    - 当尝试删除当前账户本人乘车人记录时，应返回 403 Forbidden。
   changeLog:
     - date: "2025-11-16"
       description: "初始创建。"
+
+- type: Backend
+  id: API-GET-Passenger
+  route: GET /api/passengers/:passengerId
+  description: 获取单个乘车人的详细信息。
+  input:
+    type: Params
+    params:
+      passengerId: string
+    headers:
+      Authorization: string
+  output:
+    success:
+      statusCode: 200
+      body:
+        passengerId: string
+        name: string
+        idType: string
+        idNumber: string
+        country: string
+        addDate: string
+        verificationStatus: string
+        phone: string
+        discountType: string
+    error:
+      - statusCode: 401
+        body: { error: "Unauthorized. User not logged in." }
+      - statusCode: 404
+        body: { error: "Passenger not found." }
+  dependencies:
+    - DB-GetPassengerById
+  acceptanceCriteria:
+    - 当用户已登录且乘车人存在时，应返回 200 OK 和详细信息。
+    - 当用户未登录时，应返回 401 Unauthorized。
+    - 当乘车人不存在时，应返回 404 Not Found。
+  changeLog:
+    - date: "2025-11-24"
+      description: "新增接口以支持乘车人详情展示。"
 
 - type: Backend
   id: API-DELETE-Passengers

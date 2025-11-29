@@ -31,7 +31,6 @@ const PersonalCenterHome: React.FC<PersonalCenterHomeProps> = ({
 
   const timeGreeting = getTimeGreeting();
   const genderTitle = gender === 'male' ? '先生' : '女士';
-  const welcomeMessage = `${realName} ${genderTitle}，${timeGreeting}好！`;
 
   return (
     <div style={{ padding: '0', maxWidth: '100%', margin: '0' }}>

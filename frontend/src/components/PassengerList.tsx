@@ -1,160 +1,122 @@
-// TODO: 实现乘车人列表组件
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react'
 
-interface Passenger {
-  passengerId: string;
-  name: string;
-  idType: string;
-  idNumber: string;
-  phone: string;
-  verificationStatus: string;
+type Passenger = { id: string; name: string; isSelf?: boolean }
+
+type Props = {
+  passengers?: Passenger[]
+  onAdd?: () => void
+  onEdit?: (id: string) => void
+  onDelete?: (id: string) => void
+  onBatchDelete?: (ids: string[]) => void
 }
 
-interface PassengerListProps {
-  passengers?: Passenger[];
-  onAddPassenger?: () => void;
-  onEditPassenger?: (passengerId: string) => void;
-  onDeletePassenger?: (passengerId: string) => void;
-  onBatchDeletePassengers?: (passengerIds: string[]) => void;
-}
+export default function PassengerList({ passengers = [], onAdd, onBatchDelete }: Props) {
+  const [selected, setSelected] = useState<string[]>([])
+  const [message, setMessage] = useState<string>('')
+  const [searchName, setSearchName] = useState<string>('')
 
-const PassengerList: React.FC<PassengerListProps> = ({
-  passengers = [],
-  onAddPassenger,
-  onEditPassenger,
-  onDeletePassenger,
-  onBatchDeletePassengers
-}) => {
-  const [searchTerm, setSearchTerm] = useState<string>('');
-  const [selectedPassengers, setSelectedPassengers] = useState<string[]>([]);
+  const rows = useMemo(() => {
+    const list = passengers
+    if (!searchName.trim()) return list
+    return list.filter((p) => (p.name || '').includes(searchName.trim()))
+  }, [passengers, searchName])
 
-  const filteredPassengers = useMemo(() => {
-    if (!searchTerm) {
-      return passengers;
-    }
-    return passengers.filter(p => p.name.includes(searchTerm));
-  }, [passengers, searchTerm]);
-
-  const handleSelectPassenger = (passengerId: string, isChecked: boolean) => {
-    if (isChecked) {
-      setSelectedPassengers(prev => [...prev, passengerId]);
-    } else {
-      setSelectedPassengers(prev => prev.filter(id => id !== passengerId));
-    }
-  };
-
-  const handleSelectAll = (isChecked: boolean) => {
-    if (isChecked) {
-      setSelectedPassengers(passengers.map(p => p.passengerId));
-    } else {
-      setSelectedPassengers([]);
-    }
-  };
+  const toggle = (id: string, checked: boolean) => {
+    if (checked) setSelected((s) => Array.from(new Set([...s, id])))
+    else setSelected((s) => s.filter((x) => x !== id))
+  }
 
   const handleBatchDelete = () => {
-    if (selectedPassengers.length > 0) {
-      onBatchDeletePassengers?.(selectedPassengers);
-      setSelectedPassengers([]);
+    if (selected.length === 0) {
+      setMessage('请先选择联系人')
+      return
     }
-  };
+    setMessage('')
+    onBatchDelete && onBatchDelete(selected)
+  }
 
   return (
-    <div style={{ padding: '20px' }}>
-      <h2>乘车人管理</h2>
-
-      {/* 查询条和添加按钮 */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+    <div style={{ border: '1px solid #e8e8e8', borderRadius: 4, padding: 16, background: '#fff' }}>
+      {/* 查询条（第一行） */}
+      <div style={{ marginBottom: 12, display: 'flex', gap: 8 }}>
         <input
-          type="text"
-          placeholder="根据乘客姓名查询"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          style={{ padding: '8px', width: '300px', borderRadius: '4px', border: '1px solid #ddd' }}
+          aria-label="乘客姓名"
+          placeholder="请输入乘客姓名"
+          value={searchName}
+          onChange={(e) => setSearchName(e.currentTarget.value)}
+          style={{ flex: '0 0 240px', height: 32, border: '1px solid #d9d9d9', borderRadius: 4, padding: '0 8px' }}
         />
-        <button
-          onClick={onAddPassenger}
-          style={{ padding: '10px 20px', backgroundColor: '#1890ff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-        >
-          添加乘车人
-        </button>
+        <button onClick={() => setSearchName(searchName.trim())}>查询</button>
       </div>
 
-      {/* 批量删除按钮 */}
-      {selectedPassengers.length > 0 && (
-        <div style={{ marginBottom: '15px' }}>
-          <button
-            onClick={handleBatchDelete}
-            style={{ padding: '8px 15px', backgroundColor: '#ff4d4f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-          >
-            批量删除 ({selectedPassengers.length})
-          </button>
-        </div>
-      )}
+      {/* 表头行（第二行，灰色底） */}
+      <div
+        style={{
+          background: '#f5f5f5',
+          border: '1px solid #e8e8e8',
+          borderRadius: 4,
+          padding: '8px 12px',
+          marginBottom: 12,
+          display: 'grid',
+          gridTemplateColumns: '70px 110px 110px 180px 140px 110px 110px',
+          columnGap: 8,
+          overflow: 'hidden'
+        }}
+      >
+        <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>序号</div>
+        <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>姓名</div>
+        <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>证件类型</div>
+        <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>证件号码</div>
+        <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>手机/电话</div>
+        <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>核验状态</div>
+        <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>操作</div>
+      </div>
 
-      {/* 乘车人信息展示 */}
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr style={{ backgroundColor: '#f0f0f0' }}>
-            <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>
-              <input
-                type="checkbox"
-                onChange={(e) => handleSelectAll(e.target.checked)}
-                checked={selectedPassengers.length === passengers.length && passengers.length > 0}
-              />
-            </th>
-            <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>序号</th>
-            <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>姓名</th>
-            <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>证件类型</th>
-            <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>证件号码</th>
-            <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>手机/电话</th>
-            <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>核验状态</th>
-            <th style={{ padding: '10px', border: '1px solid #ddd', textAlign: 'left' }}>操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredPassengers.length === 0 ? (
-            <tr>
-              <td colSpan={8} style={{ textAlign: 'center', padding: '20px', color: '#666' }}>
-                暂无乘车人信息
-              </td>
-            </tr>
-          ) : (
-            filteredPassengers.map((p, index) => (
-              <tr key={p.passengerId}>
-                <td style={{ padding: '10px', border: '1px solid #ddd' }}>
+      {/* 乘车人信息展示区域（蓝色边框） */}
+      <div style={{ border: '1px solid #1890ff', borderRadius: 4, padding: 12 }}>
+        {/* 第一行：左侧添加/批量删除按钮 */}
+        <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
+          <button onClick={onAdd}>添加</button>
+          <button onClick={handleBatchDelete}>批量删除</button>
+        </div>
+        {message && <div>{message}</div>}
+
+        {/* 列表行 */}
+        <div style={{ display: 'grid', rowGap: 8 }}>
+          {rows.map((p, idx) => {
+            const rowNo = idx + 1
+            const isSelf = idx === 0 && p.isSelf
+            return (
+              <div
+                key={p.id}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '70px 110px 110px 180px 140px 110px 110px',
+                  columnGap: 8,
+                  alignItems: 'center',
+                  padding: '6px 8px',
+                  borderBottom: '1px solid #f0f0f0',
+                }}
+              >
+                <div>
                   <input
                     type="checkbox"
-                    checked={selectedPassengers.includes(p.passengerId)}
-                    onChange={(e) => handleSelectPassenger(p.passengerId, e.target.checked)}
+                    data-testid={`row-${rowNo}-checkbox`}
+                    onChange={(e) => toggle(p.id, e.currentTarget.checked)}
                   />
-                </td>
-                <td style={{ padding: '10px', border: '1px solid #ddd' }}>{index + 1}</td>
-                <td style={{ padding: '10px', border: '1px solid #ddd' }}>{p.name}</td>
-                <td style={{ padding: '10px', border: '1px solid #ddd' }}>{p.idType}</td>
-                <td style={{ padding: '10px', border: '1px solid #ddd' }}>{p.idNumber}</td>
-                <td style={{ padding: '10px', border: '1px solid #ddd' }}>{p.phone}</td>
-                <td style={{ padding: '10px', border: '1px solid #ddd' }}>{p.verificationStatus}</td>
-                <td style={{ padding: '10px', border: '1px solid #ddd' }}>
-                  <button
-                    onClick={() => onEditPassenger?.(p.passengerId)}
-                    style={{ marginRight: '10px', padding: '5px 10px', backgroundColor: '#1890ff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                  >
-                    修改
-                  </button>
-                  <button
-                    onClick={() => onDeletePassenger?.(p.passengerId)}
-                    style={{ padding: '5px 10px', backgroundColor: '#ff4d4f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                  >
-                    删除
-                  </button>
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+                  <span style={{ marginLeft: 8, whiteSpace: 'nowrap' }}>{rowNo}</span>
+                </div>
+                <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
+                <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}></div>
+                <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}></div>
+                <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}></div>
+                <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}></div>
+                <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{isSelf ? null : null}</div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
     </div>
-  );
-};
-
-export default PassengerList;
+  )
+}
